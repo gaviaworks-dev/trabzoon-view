@@ -31,6 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .zayif{margin-top:10px;border-radius:10px;background:#FFF3CC;color:#5C4300;padding:9px 12px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
 .bosluk{flex:1;min-height:12px}
 .yer{align-self:flex-start;margin-top:10px;font-size:12px;font-weight:800;padding:5px 8px;border-radius:6px;background:rgba(18,18,18,.72);display:inline-flex;align-items:center;gap:5px}
+.vakit{align-self:flex-start;margin-bottom:10px;height:30px;padding:0 9px;border-radius:6px;border:0;background:rgba(18,18,18,.72);color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
 .hk{background:#1E1E1E;border:1px solid rgba(255,255,255,.12);border-radius:14px;color:#fff}
 .hk.haber{display:block;padding:16px}
 .hk.haber .etk{background:#fff;color:var(--bordo)}
@@ -153,12 +154,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gz img{width:200px;height:132px;border-radius:14px;object-fit:cover;display:block}
 .gz b{display:block;margin-top:8px;font-size:16px}.gz span{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--ink3)}
 
-/* ---------- Vefat ve taziye ---------- */
-.vf>div{display:block;padding:13px 14px;border-top:1px solid #EDEDED}
-.vf>div:first-child{border-top:0}
-.vf b{font-size:16px}.vf .yas{font-size:14px;font-weight:700;color:var(--ink3)}
-.vf p{margin:3px 0 0;font-size:13px;font-weight:600;color:var(--ink2);line-height:1.4}
-
 /* ---------- Haber akışı (tek blok, çipli, sonsuz) ---------- */
 .hb{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--cizgi)}
 .hb:first-child{border-top:0}
@@ -216,6 +211,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="uyari" id="uyari" role="alert"><span data-ic="uyari"></span><span style="flex:1"><small>ACİL UYARI · KAR VE ÇIĞ</small><b>Uzungöl–Çaykara yolu çığ riski nedeniyle 16.00'ya kadar kapalı.</b></span><button class="kapat" id="uyariKapat" aria-label="Uyarıyı kapat" data-ic="kapat" data-s="16"></button></div>
   <div class="zayif gizli" id="zayif"><span data-ic="wifi" data-s="18"></span>Bağlantı zayıf · son veriler 13.05'te kaydedildi</div>
   <div class="bosluk"></div>
+  <button class="vakit gizli" id="vakitSatir"></button>
   <a class="hk haber" href="#" id="gununHaberi"></a>
   <div class="gun" id="gun" aria-label="Gün şeridi"></div>
 </header>
@@ -253,11 +249,6 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="bh"><h2 id="h-etk">Etkinlikler</h2><a class="lnk" href="#">Takvim<span data-ic="ok" data-s="14"></span></a></div>
   <div class="cipler" id="etkCip"></div>
   <div class="kaydir" id="etkListe"></div>
-</section>
-
-<section class="b" data-bolum="vefat" aria-labelledby="h-vf">
-  <div class="bh"><h2 id="h-vf">Vefat ve taziye</h2><a class="lnk" href="#">Tümü<span data-ic="ok" data-s="14"></span></a></div>
-  <div class="kart vf" id="vefat" style="margin-top:12px"></div>
 </section>
 
 <section class="b" data-bolum="haber" aria-labelledby="h-hb">
@@ -368,13 +359,13 @@ const KONULAR = ['Fındık','Hamsi','KTÜ','Uzungöl','Ulaşım','Belediye'];
 const MODLAR = { trabzon:"Trabzon'dayım", gurbet:'Gurbetteyim', ziyaret:'Ziyaretçiyim' };
 const MOD_NOT = {
   trabzon:'Şehir hizmetleri ve kesintiler öne çıkar.',
-  gurbet:'Memleket ilçenin haberleri ve vefat ilanları öne çıkar; kesinti ve eczane geri planda kalır.',
-  ziyaret:'Gez ve rota öne çıkar; vefat ilanları ve kesintiler gizlenir.'
+  gurbet:'Memleket ilçenin haberleri öne çıkar; kesinti ve eczane geri planda kalır.',
+  ziyaret:'Gez ve rota öne çıkar; kesintiler gizlenir.'
 };
 /* Bölüm sırası moda göre. Haber akışı sonsuz olduğu için hep sondan bir önce. */
 const SIRA = {
-  trabzon:['manset','senin','hizmet','akis','etkinlik','vefat','haber','ozet'],
-  gurbet:['manset','senin','vefat','akis','etkinlik','hizmet','haber','ozet'],
+  trabzon:['manset','senin','hizmet','akis','etkinlik','haber','ozet'],
+  gurbet:['manset','senin','akis','etkinlik','hizmet','haber','ozet'],
   ziyaret:['manset','gez','hizmet','etkinlik','akis','senin','haber','ozet']
 };
 const ETKINLIKLER = [
@@ -383,11 +374,6 @@ const ETKINLIKLER = [
   { gun:'bugun', g:'14', s:'20.30', ad:'Kemençe ve horon gecesi', yer:'Boztepe', kat:'GELENEK', fiyat:'150 ₺', img:'kafe' },
   { gun:'hafta', g:'19', s:'Cmt 10.00', ad:'Sahilde sabah koşusu', yer:'Akçaabat sahili', kat:'SPOR', fiyat:'Ücretsiz', img:'sahil' },
   { gun:'hafta', g:'20', s:'Paz 13.00', ad:'Uzungöl kış yürüyüşü', yer:'Çaykara', kat:'DOĞA', fiyat:'Ücretsiz', img:'uzungol' }
-];
-const VEFAT = [
-  ['Hasan K.', 81, 'Of · Uğurlu Mah.', 'Cenaze yarın öğle namazının ardından Uğurlu Camii’nden kaldırılacak.'],
-  ['Fatma Y.', 74, 'Akçaabat · Darıca Mah.', 'Cenaze bugün ikindi namazının ardından Darıca Camii’nden kaldırılacak.'],
-  ['Mehmet A.', 66, 'Ortahisar · Boztepe Mah.', 'Taziyeler baba evinde kabul ediliyor.']
 ];
 const GEZ = [['Uzungöl','Çaykara · 99 km · 1 sa 40 dk','uzungol'],['Boztepe seyir terası','Ortahisar · 3 km','kafe'],['Sahil yürüyüş yolu','Akçaabat · 12 km','sahil'],['Meydan ve çarşı','Ortahisar · merkez','meydan']];
 const DILLER = ['Türkçe','English','Deutsch','Русский','العربية'];
@@ -450,6 +436,9 @@ function gunCiz() {
   const vakit = D.ramazan ? { id:'namaz', ik:'namaz', b:'İftar', s:'3 sa 43 dk' } : { id:'namaz', ik:'namaz', b:'İkindi', s:'1 sa 34 dk' };
   const mac = macGunu() ? (canli() ? { id:'mac', ik:'top', b:'2 – 1', s:"67' canlı", canli:true } : { id:'mac', ik:'top', b:'Maç', s:tk.saat }) : null;
   const cipler = [{ id:'eczane', ik:'eczane', b:'Nöbetçi', s:'4 eczane' }, { id:'yol', ik:'yol', b:'Yol', s:'Zigana açık' }, mac || vakit];
+  const vs = $('#vakitSatir');
+  vs.classList.toggle('gizli', !mac);
+  vs.innerHTML = ic('namaz', 16) + (D.ramazan ? 'İftar 16.55 · 3 sa 43 dk kaldı' : 'İkindi 14.46 · 1 sa 34 dk kaldı');
   $('#gun').innerHTML = cipler.map(c => `<button class="gc${c.canli ? ' canli' : ''}" data-git="${c.id}">${ic(c.ik, 22)}<b>${c.b}</b><span>${c.s}</span></button>`).join('');
   $('#gun').querySelectorAll('.gc').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.git;
@@ -460,6 +449,7 @@ function gunCiz() {
   $('#zayif').classList.toggle('gizli', !D.zayif);
   $('#ilceAd').textContent = T.ilce;
 }
+$('#vakitSatir').addEventListener('click', () => hizmetAc('namaz', true));
 $('#uyariKapat').addEventListener('click', () => { D.uyari = false; yaz('tz16_demo', D); gunCiz(); demoCiz(); });
 
 /* ================= MANŞET ================= */
@@ -572,9 +562,8 @@ function etkCiz() {
   $('#etkListe').scrollLeft = 0;
 }
 
-/* ================= GEZ + VEFAT ================= */
+/* ================= GEZ ================= */
 function gezCiz() { $('#gez').innerHTML = GEZ.map(g => `<a class="gz" href="#"><img src="../img/${g[2]}.jpg" alt="" loading="lazy"><b>${g[0]}</b><span>${g[1]}</span></a>`).join(''); }
-function vefatCiz() { $('#vefat').innerHTML = VEFAT.map(v => `<div><b>${v[0]}</b> <span class="yas">(${v[1]})</span><p>${v[2]}</p><p style="color:var(--ink3)">${v[3]}</p></div>`).join(''); }
 
 /* ================= HABER AKIŞI: tek blok, çipli, sonsuz kaydırma ================= */
 let kat = 'Tümü', sayfa = 0; const SAYFA = 5, MAX_SAYFA = 4;
@@ -654,7 +643,7 @@ function uygula() {
 
 /* Başlat */
 ikonla(document);
-mansetCiz(); akisCiz(); etkCiz(); gezCiz(); vefatCiz(); katCiz(); haberEkle(); dilCiz();
+mansetCiz(); akisCiz(); etkCiz(); gezCiz(); katCiz(); haberEkle(); dilCiz();
 uygula();
 addEventListener('load', yerlestir);
 </script>
